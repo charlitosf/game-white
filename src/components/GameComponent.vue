@@ -25,7 +25,8 @@ const onToggleFlip = () => {
       <div class="flip-card-inner" :class="{ flipped: isFlipped }">
         <div class="flip-card-front">Tap to reveal</div>
         <div
-          class="flip-card-back wrap-word"
+          translate="no"
+          class="flip-card-back wrap-word notranslate"
           :class="{ white: gameStore.amIWhitePlayer }"
         >
           {{ gameStore.word }}

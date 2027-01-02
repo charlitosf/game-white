@@ -3,7 +3,10 @@
     <RouterLink v-if="userStore.user" :to="{ name: 'home' }">Home</RouterLink>
     <RouterLink v-else :to="{ name: 'login-anonymous' }">Login</RouterLink>
     <span v-if="userStore.user?.displayName">
-      Hello, {{ userStore.user.displayName }}
+      Hello,
+      <span translate="no" class="notranslate">{{
+        userStore.user.displayName
+      }}</span>
     </span>
     <span>
       <RouterLink to="/about">About</RouterLink>
