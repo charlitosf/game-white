@@ -52,6 +52,17 @@ To open development server to the local network (i.e., to test with a real smart
 npm run dev:open
 ```
 
+### Test in a Browser
+
+Plays a game with three people in a headless browser, using the Firebase emulators (they need Java, but not `firebase login`). Screenshots are left in `test-results/`.
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
+If the emulators are already running, use `npx playwright test` instead. To use another Chromium, set `CHROMIUM_PATH`.
+
 ### Type-Check, Compile and Minify for Production
 
 ```sh

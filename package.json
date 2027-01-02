@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "build-only": "vite build",
     "type-check": "vue-tsc --noEmit",
+    "test:e2e": "firebase emulators:exec --only auth,database --import firebase-data \"playwright test\"",
     "deploy-only": "firebase deploy",
     "deploy": "run-s build-only deploy-only",
     "dev:full": "run-p dev emulators",
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.9.1",
+    "@playwright/test": "^1.66.1",
     "@tsconfig/node20": "^20.1.4",
     "@types/node": "^22.5.1",
     "@vitejs/plugin-vue": "^6.0.4",
