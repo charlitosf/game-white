@@ -7,6 +7,7 @@ import {
   signInWithEmailAndPassword,
   updateProfile,
   type User,
+  type UserCredential,
 } from "firebase/auth";
 import { defineStore } from "pinia";
 import { ref } from "vue";
@@ -20,7 +21,16 @@ export const useUserStore = defineStore("user", () => {
 
   const authSettled = ref(false);
 
+  // While someone signs up, their user exists before their name is saved.
+  let signingUp = false;
+
   onAuthStateChanged(auth, (newUser) => {
+    if (!signingUp) {
+      setUser(newUser);
+    }
+  });
+
+  function setUser(newUser: User | null) {
     user.value = newUser;
     if (newUser) {
       if (router.currentRoute.value.query.redirect) {
@@ -37,7 +47,25 @@ export const useUserStore = defineStore("user", () => {
       }
     }
     authSettled.value = true;
-  });
+  }
+
+  // Creates a user and saves their name before the rest of the app knows about
+  // them: saving it later isn't noticed, and they could join a game without it.
+  async function createNamedUser(
+    name: string,
+    createUser: () => Promise<UserCredential>,
+  ) {
+    signingUp = true;
+    try {
+      const userCredential = await createUser();
+      await updateProfile(userCredential.user, { displayName: name });
+    } finally {
+      signingUp = false;
+      if (auth.currentUser) {
+        setUser(auth.currentUser);
+      }
+    }
+  }
 
   async function signIn(
     email: string,
@@ -57,14 +85,9 @@ export const useUserStore = defineStore("user", () => {
     password: string,
   ): Promise<null | FirebaseError> {
     try {
-      const userCredential = await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password,
+      await createNamedUser(name, () =>
+        createUserWithEmailAndPassword(auth, email, password),
       );
-      if (userCredential.user) {
-        await updateProfile(userCredential.user, { displayName: name });
-      }
       return null;
     } catch (error: unknown) {
       return error as FirebaseError | null;
@@ -73,10 +96,7 @@ export const useUserStore = defineStore("user", () => {
 
   async function anonymousSignIn(name: string) {
     try {
-      const userCredential = await signInAnonymously(auth);
-      if (userCredential.user) {
-        await updateProfile(userCredential.user, { displayName: name });
-      }
+      await createNamedUser(name, () => signInAnonymously(auth));
       return null;
     } catch (error: unknown) {
       return error as FirebaseError | null;
