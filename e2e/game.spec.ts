@@ -18,12 +18,41 @@ async function capture(page: Page, name: string) {
   });
 }
 
+/** Checks that these texts, and nothing else on the page, are kept from being translated. */
+async function expectUntranslatable(page: Page, texts: string[]) {
+  const marked = () =>
+    page.locator("[translate], .notranslate").evaluateAll((elements) =>
+      elements
+        .map((element) => ({
+          text:
+            element.getAttribute("placeholder") ?? element.textContent?.trim(),
+          translate: element.getAttribute("translate"),
+          notranslate: element.classList.contains("notranslate"),
+        }))
+        .sort((a, b) => (a.text ?? "").localeCompare(b.text ?? "")),
+    );
+  await expect
+    .poll(marked)
+    .toEqual(
+      [...texts]
+        .sort((a, b) => a.localeCompare(b))
+        .map((text) => ({ text, translate: "no", notranslate: true })),
+    );
+}
+
 test("a game with a white player, from the lobby to the end", async ({
   browser,
 }) => {
   const admin = await join(browser, "Ana");
   await expect(admin.getByText("Welcome to the game")).toBeVisible();
   await capture(admin, "home");
+  // The navbar only greets by name once the page is loaded with the name saved.
+  await expect(async () => {
+    await admin.reload();
+    await expect(admin.getByText("Hello, Ana")).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  await expectUntranslatable(admin, ["Ana"]);
+  await capture(admin, "home-greeting");
   await admin.getByRole("button", { name: "Start new game" }).click();
   await expect(admin).toHaveURL(/\/game\/\d+$/);
 
@@ -34,6 +63,10 @@ test("a game with a white player, from the lobby to the end", async ({
   await expect(admin.getByText("Bea")).toBeVisible();
   await whiteRow.locator(".slider").click();
   await expect(whiteRow.getByRole("checkbox")).toBeChecked();
+  // Ana is in the navbar, and the admin isn't among the participants.
+  await expectUntranslatable(admin, ["Ana", "Bea", "Carl", "Hidden word"]);
+  // The players' navbars have no names, because they haven't reloaded.
+  await expectUntranslatable(player, ["Bea", "Carl"]);
   await capture(admin, "lobby-admin");
   await capture(player, "lobby-player");
 
@@ -44,6 +77,8 @@ test("a game with a white player, from the lobby to the end", async ({
   }
   await expect(player.locator(".flip-card-back")).toHaveText("banana");
   await expect(white.locator(".flip-card-back")).toHaveText("White :)");
+  await expectUntranslatable(player, ["banana"]);
+  await expectUntranslatable(white, ["White :)"]);
   await capture(player, "card-player");
   await capture(white, "card-white");
 

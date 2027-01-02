@@ -40,7 +40,8 @@ const onMakeAdminRandomly = () => {
       placeholder="Hidden word"
       type="text"
       v-model="word"
-      class="inline-form-control"
+      translate="no"
+      class="inline-form-control notranslate"
     />
     <button type="submit" class="btn btn-primary">Start Game</button>
   </form>
@@ -77,9 +78,12 @@ const onMakeAdminRandomly = () => {
         />
         <span class="slider round"></span>
       </label>
-      <span :class="{ 'ml-1': gameStore.amIAdmin }" class="fs-1 mr-1">{{
-        email
-      }}</span>
+      <span
+        translate="no"
+        :class="{ 'ml-1': gameStore.amIAdmin }"
+        class="fs-1 mr-1 notranslate"
+        >{{ email }}</span
+      >
       <button
         v-if="gameStore.amIAdmin"
         @click="onKick(uid.toString())"
