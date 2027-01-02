@@ -29,3 +29,6 @@ coverage
 
 dist
 *.cache
+# Playwright
+/test-results/
+/playwright-report/
