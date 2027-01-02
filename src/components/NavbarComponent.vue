@@ -32,7 +32,9 @@ const onLogout = () => {
   width: 100%;
   justify-content: space-between;
   align-items: center;
+  /* The bar is dark in both colour schemes, so its text is always light. */
   background-color: rgb(64, 64, 64);
+  color: var(--vt-c-white);
 }
 
 .navbar a {
@@ -40,7 +42,9 @@ const onLogout = () => {
 }
 
 div a.router-link-exact-active {
-  color: var(--color-text);
+  color: var(--vt-c-white);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 
 div a.router-link-exact-active:hover {
